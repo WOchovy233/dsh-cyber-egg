@@ -11,7 +11,7 @@ const NAME = 'cyber-egg'
 const API_PREFIX = '/cyber-egg/api'
 // Keep in sync with package.json; the update check falls back to this when the
 // loader gives us an entry URL that does not sit next to package.json.
-const PLUGIN_VERSION = '1.5.8'
+const PLUGIN_VERSION = '1.5.9'
 
 /**
  * Release signing key (Ed25519, public half). The private half stays outside the
