@@ -11,7 +11,7 @@ const NAME = 'cyber-egg'
 const API_PREFIX = '/cyber-egg/api'
 // Keep in sync with package.json; the update check falls back to this when the
 // loader gives us an entry URL that does not sit next to package.json.
-const PLUGIN_VERSION = '1.5.9'
+const PLUGIN_VERSION = '1.5.10'
 
 /**
  * Release signing key (Ed25519, public half). The private half stays outside the
@@ -543,7 +543,8 @@ async function refreshOfficialCatalog(state, config, fetchText = getText, option
   const cachedAt = state.officialCatalog?.at ? Date.parse(state.officialCatalog.at) : 0
   const now = Date.now()
   const age = cachedAt ? now - cachedAt : -1
-  if (!options.force && !state.officialCatalog?.error && cachedSources.length && age >= 0 && age < OFFICIAL_CATALOG_TTL) {
+  const cacheBuildMatches = state.officialCatalog?.build === PLUGIN_VERSION
+  if (!options.force && cacheBuildMatches && !state.officialCatalog?.error && cachedSources.length && age >= 0 && age < OFFICIAL_CATALOG_TTL) {
     state.officialCatalog.nextCheckAt = new Date(cachedAt + OFFICIAL_CATALOG_TTL).toISOString()
     return {
       ok: true,
@@ -619,6 +620,7 @@ async function refreshOfficialCatalog(state, config, fetchText = getText, option
   const fetchedAt = new Date().toISOString()
   state.officialCatalog = {
     at: fetchedAt,
+    build: PLUGIN_VERSION,
     version: fields.version,
     updatedAt: fields.updatedAt,
     autoCheckAt: fields.autoCheckAt || null,
@@ -1358,7 +1360,10 @@ async function healthCheckAnon(ctx, state, options) {
 
 
 function officialSources(state) {
-  const remote = state.officialCatalog?.sources
+  // A cached catalogue belongs to the plugin build that fetched it. After an
+  // upgrade, use the bundled catalogue until the new build fetches its own
+  // signed copy; otherwise a stale 3-day cache can hide newly bundled sources.
+  const remote = state.officialCatalog?.build === PLUGIN_VERSION ? state.officialCatalog?.sources : null
   return Array.isArray(remote) && remote.length ? remote : catalog
 }
 
@@ -1989,13 +1994,15 @@ function snapshot(ctx, state) {
   const pollinationsInstalled = installedFor(POLLINATIONS_ROUTE)
   const llm7Items = state.llm7?.items || []
   const llm7Installed = installedFor(LLM7_ROUTE)
+  const activeOfficial = state.officialCatalog?.build === PLUGIN_VERSION ? state.officialCatalog : null
   return {
     ok: true,
     build: PLUGIN_VERSION,
     sources: sourcePool(state).map(decorate),
-    accessLabels: { ...accessLabels, ...(state.officialCatalog?.accessLabels || {}) },
+    accessLabels: { ...accessLabels, ...(activeOfficial?.accessLabels || {}) },
     officialCatalog: {
       at: state.officialCatalog?.at || null,
+      build: state.officialCatalog?.build || null,
       version: state.officialCatalog?.version || null,
       updatedAt: state.officialCatalog?.updatedAt || null,
       autoCheckAt: state.officialCatalog?.autoCheckAt || null,
@@ -2006,7 +2013,7 @@ function snapshot(ctx, state) {
       ttlDays: 3,
       error: state.officialCatalog?.error || null,
       count: officialSources(state).length,
-      cached: Boolean(state.officialCatalog?.sources?.length),
+      cached: Boolean(activeOfficial?.sources?.length),
     },
     radar: state.radar || null,
     kilo: {
@@ -3034,6 +3041,8 @@ export const internals = {
   legacyCatalogPayload,
   catalogFields,
   refreshOfficialCatalog,
+  officialSources,
+  sourcePool,
   sanitiseSource,
   syncInstalledSources,
   officialCatalogUrls,

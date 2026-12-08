@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "2026.12.06.1",
-  "updatedAt": "2026-12-06T13:24:53.001Z",
+  "version": "2026.12.08.3",
+  "updatedAt": "2026-12-08T04:53:49.720Z",
   "sources": [
     {
       "id": "siliconflow",
@@ -21,7 +21,7 @@
       "baseURL": "https://api.siliconflow.cn/v1",
       "keyHint": "sk-...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -46,7 +46,7 @@
       "baseURL": "https://open.bigmodel.cn/api/paas/v4",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -71,11 +71,11 @@
       "baseURL": "https://openrouter.ai/api/v1",
       "keyHint": "sk-or-v1-...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "ok",
         "httpStatus": 200,
-        "modelCount": 464,
-        "freeModelCount": 16
+        "modelCount": 469,
+        "freeModelCount": 15
       }
     },
     {
@@ -96,9 +96,9 @@
       "baseURL": "https://api.groq.com/openai/v1",
       "keyHint": "gsk_...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
-        "httpStatus": 401,
+        "httpStatus": 403,
         "modelCount": 0,
         "freeModelCount": 0
       }
@@ -121,7 +121,7 @@
       "baseURL": "https://generativelanguage.googleapis.com/v1beta",
       "keyHint": "AIza...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 403,
         "modelCount": 0,
@@ -146,7 +146,7 @@
       "baseURL": "https://api-inference.modelscope.cn/v1",
       "keyHint": "ms-...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "ok",
         "httpStatus": 200,
         "modelCount": 40,
@@ -171,7 +171,7 @@
       "baseURL": "https://api.cerebras.ai/v1",
       "keyHint": "csk-...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 403,
         "modelCount": 0,
@@ -196,7 +196,7 @@
       "baseURL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
       "keyHint": "sk-...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -221,7 +221,7 @@
       "baseURL": "https://ark.cn-beijing.volces.com/api/v3",
       "keyHint": "方舟 API Key",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -246,7 +246,7 @@
       "baseURL": "https://api.mistral.ai/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -271,7 +271,7 @@
       "baseURL": "https://api.together.xyz/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -296,7 +296,7 @@
       "baseURL": "https://spark-api-open.xf-yun.com/v1",
       "keyHint": "APIPassword",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -321,7 +321,7 @@
       "baseURL": "https://models.github.ai/inference",
       "keyHint": "github_pat_...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "invalid",
         "httpStatus": 200,
         "modelCount": 0,
@@ -346,7 +346,7 @@
       "baseURL": "https://tokenhub.tencentmaas.com/v1",
       "keyHint": "TokenHub API Key",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -371,7 +371,7 @@
       "baseURL": "https://qianfan.baidubce.com/v2",
       "keyHint": "千帆 API Key",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 403,
         "modelCount": 0,
@@ -396,7 +396,7 @@
       "baseURL": "https://api.sambanova.ai/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "ok",
         "httpStatus": 200,
         "modelCount": 4,
@@ -421,9 +421,9 @@
       "baseURL": "https://api.cohere.ai/compatibility/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
-        "httpStatus": 401,
+        "httpStatus": 403,
         "modelCount": 0,
         "freeModelCount": 0
       }
@@ -446,7 +446,7 @@
       "baseURL": "https://integrate.api.nvidia.com/v1",
       "keyHint": "nvapi-...",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "ok",
         "httpStatus": 200,
         "modelCount": 32,
@@ -471,7 +471,7 @@
       "baseURL": "https://api.z.ai/api/paas/v4",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-06T13:24:53.001Z",
+        "checkedAt": "2026-12-08T04:53:49.720Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -484,6 +484,7 @@
     "cn-vpn": "国内需梯子",
     "cn-card": "需海外手机号 / 信用卡"
   },
-  "autoCheckAt": "2026-12-06T13:24:53.001Z",
-  "catalogSignature": "fx9Gs9za4ARPJflzKKWPV29E5R5VMod0/mTxFbGD+v0JV/kx/0SNZZiRvoT3mLGN0PEr/jlzNGROQRO79wcRCg=="
+  "autoCheckAt": "2026-12-08T04:53:49.720Z",
+  "catalogSignature": "ZDPMh4efOyeJ9k663KEOujh6FTApGW+Ozhjy7rWFB6lnpZgEfJgqtQMeaPTJT553BEIFDz38AzrK2tSQnAr8Ag==",
+  "signature": "gPCLeMKLdQWiK6yqBq2UxycvVzIoZ/+MKvqsgi9dCUBYjnN2DTYBzyIWdmnhNlsEadZFsffL+kHk6REpq906DA=="
 }

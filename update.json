@@ -1,15 +1,15 @@
 {
-  "version": "1.5.9",
-  "tarball": "https://github.com/WOchovy233/dsh-cyber-egg/releases/download/v1.5.9/cyber-egg-1.5.9.tgz",
+  "version": "1.5.10",
+  "tarball": "https://github.com/WOchovy233/dsh-cyber-egg/releases/download/v1.5.10/cyber-egg-1.5.10.tgz",
   "tarballMirrors": [
-    "https://cdn.jsdelivr.net/gh/WOchovy233/dsh-cyber-egg@v1.5.9/cyber-egg-1.5.9.tgz",
-    "https://fastly.jsdelivr.net/gh/WOchovy233/dsh-cyber-egg@v1.5.9/cyber-egg-1.5.9.tgz",
-    "https://raw.githubusercontent.com/WOchovy233/dsh-cyber-egg/v1.5.9/cyber-egg-1.5.9.tgz",
-    "https://raw.githack.com/WOchovy233/dsh-cyber-egg/v1.5.9/cyber-egg-1.5.9.tgz",
-    "https://ghproxy.net/https://raw.githubusercontent.com/WOchovy233/dsh-cyber-egg/v1.5.9/cyber-egg-1.5.9.tgz",
-    "https://ghfast.top/https://raw.githubusercontent.com/WOchovy233/dsh-cyber-egg/v1.5.9/cyber-egg-1.5.9.tgz"
+    "https://cdn.jsdelivr.net/gh/WOchovy233/dsh-cyber-egg@v1.5.10/cyber-egg-1.5.10.tgz",
+    "https://fastly.jsdelivr.net/gh/WOchovy233/dsh-cyber-egg@v1.5.10/cyber-egg-1.5.10.tgz",
+    "https://raw.githubusercontent.com/WOchovy233/dsh-cyber-egg/v1.5.10/cyber-egg-1.5.10.tgz",
+    "https://raw.githack.com/WOchovy233/dsh-cyber-egg/v1.5.10/cyber-egg-1.5.10.tgz",
+    "https://ghproxy.net/https://raw.githubusercontent.com/WOchovy233/dsh-cyber-egg/v1.5.10/cyber-egg-1.5.10.tgz",
+    "https://ghfast.top/https://raw.githubusercontent.com/WOchovy233/dsh-cyber-egg/v1.5.10/cyber-egg-1.5.10.tgz"
   ],
-  "sha256": "7F9D867C6E1288DE79817F74AC4EAAB90529A8BCC68DFE0ADB6004B1DBCE9C98",
-  "notes": "1.5.9：官方鸡蛋源从 13 家扩充到 19 家。新增腾讯云 TokenHub、百度千帆、SambaNova Cloud、Cohere、NVIDIA NIM 与 Z.ai，全部使用 OpenAI 兼容接口；同步更新智谱 Flash 免费模型文案。腾讯云 TokenHub 新人最高 100 万 tokens、1 年有效；SambaNova 免费层每模型 20 RPM / 20 RPD / 20 万 tokens 每天；Cohere Trial Key 每月 1000 次；NVIDIA NIM 提供开发期免费推理；Z.ai 的 GLM Flash 系列免费。人工文案与探测数据仍分离，目录清单继续使用独立密钥签名。桌面端与安卓 DSH Go 共用同一安装包。",
-  "signature": "GtVtTHbxzmcTMdMa8K0gAdb0TqYYHtaeE7ZheUTgzo1QQi9WyWBJB5x6HKi2pFgut/v8yElO/Lk6BrBabstYAQ=="
+  "sha256": "0767D531ED8D0B08A5C9C206B6222E0B13B608C96933E3A90C85678CE96527AA",
+  "notes": "1.5.10：修复升级后旧官方源缓存遮蔽新内置来源的问题。官方源缓存现在绑定插件 build：升级到新版本后先使用内置 19 家清单，下一次刷新鸡蛋时强制拉取新签名的远端清单并把缓存重新绑定到当前版本；旧缓存仍有 3 天 TTL，但不会再压住新版本内置来源。新增两条回归测试覆盖缓存失效与回退。同步刷新官方源探测：catalog.json 版本 2026.12.08.3，仍是 19 家来源，OpenRouter 469 个模型、SambaNova 4 个、NVIDIA NIM 32 个，其余按官方鉴权状态记录。桌面端与安卓 DSH Go 共用同一安装包。",
+  "signature": "GIw12Wm8a58p/wjSLZRm6bO52gnGWKh0p7XV49a6YxsSHZk/TAA2nIMYmzD6JAec6NphcGTjlzc073WRz89ZDA=="
 }
