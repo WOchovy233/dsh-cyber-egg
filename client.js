@@ -400,7 +400,7 @@ window.__ModuleLoader__.load({
       try {
         const locale = ctx.locale
         const value = locale?.getLocale?.() ?? locale?.getSnapshot?.()
-        raw = typeof value === 'string' ? value : value?.id ?? value?.locale ?? value?.current ?? ''
+        raw = typeof value === 'string' ? value : value?.active ?? value?.id ?? value?.locale ?? value?.current ?? ''
       } catch {
         raw = ''
       }
@@ -2201,8 +2201,9 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
+        let disposeLocale = null
         try {
-          ctx.locale.register('cyber-egg', { zh: DICT.zh, en: DICT.en })
+          disposeLocale = ctx.locale.register('cyber-egg', { zh: DICT.zh, en: DICT.en })
         } catch (error) {
           console.warn('[cyber-egg] locale registration failed', error)
         }
@@ -2213,6 +2214,7 @@ window.__ModuleLoader__.load({
         const PanelEntry = () => h(Panel, { ctx })
 
         const disposers = []
+        if (typeof disposeLocale === 'function') disposers.push(disposeLocale)
         disposers.push(
           ctx.slots.inject('sidebar.panellist', () =>
             ctx.slots.register({ name: 'sidebar.panellist', id: 'cyber-egg', order: 30, label }, IconEntry),

@@ -11,7 +11,7 @@ const NAME = 'cyber-egg'
 const API_PREFIX = '/cyber-egg/api'
 // Keep in sync with package.json; the update check falls back to this when the
 // loader gives us an entry URL that does not sit next to package.json.
-const PLUGIN_VERSION = '1.5.10'
+const PLUGIN_VERSION = '1.5.11'
 
 /**
  * Release signing key (Ed25519, public half). The private half stays outside the
@@ -2930,6 +2930,9 @@ export function apply(ctx, config = {}) {
     const disposeRoute = ctx.webServer.register({
       kind: 'prefix',
       path: API_PREFIX,
+      // DSH 0.2.2+ defaults WebServer routes to authenticated peers. This API is
+      // loopback-only and enforces its own loopback and local-Origin checks below.
+      auth: 'anonymous',
       handler: async (req, res) => {
         const remote = req.socket?.remoteAddress || ''
         if (!(remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1')) {
