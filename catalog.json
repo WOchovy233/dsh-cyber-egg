@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "2026.12.25.1",
-  "updatedAt": "2026-12-25T11:29:26.276Z",
+  "version": "2026.12.26.3",
+  "updatedAt": "2026-12-26T01:19:46.569Z",
   "sources": [
     {
       "id": "siliconflow",
@@ -21,7 +21,7 @@
       "baseURL": "https://api.siliconflow.cn/v1",
       "keyHint": "sk-...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -46,7 +46,7 @@
       "baseURL": "https://open.bigmodel.cn/api/paas/v4",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -71,10 +71,10 @@
       "baseURL": "https://openrouter.ai/api/v1",
       "keyHint": "sk-or-v1-...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "ok",
         "httpStatus": 200,
-        "modelCount": 489,
+        "modelCount": 490,
         "freeModelCount": 18
       }
     },
@@ -96,9 +96,9 @@
       "baseURL": "https://api.groq.com/openai/v1",
       "keyHint": "gsk_...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
-        "httpStatus": 401,
+        "httpStatus": 403,
         "modelCount": 0,
         "freeModelCount": 0
       }
@@ -121,9 +121,9 @@
       "baseURL": "https://generativelanguage.googleapis.com/v1beta",
       "keyHint": "AIza...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
-        "status": "auth-required",
-        "httpStatus": 403,
+        "checkedAt": "2026-12-26T01:19:46.569Z",
+        "status": "unreachable",
+        "httpStatus": 0,
         "modelCount": 0,
         "freeModelCount": 0
       }
@@ -146,7 +146,7 @@
       "baseURL": "https://api-inference.modelscope.cn/v1",
       "keyHint": "ms-...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "ok",
         "httpStatus": 200,
         "modelCount": 112,
@@ -171,7 +171,7 @@
       "baseURL": "https://api.cerebras.ai/v1",
       "keyHint": "csk-...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 403,
         "modelCount": 0,
@@ -196,7 +196,7 @@
       "baseURL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
       "keyHint": "sk-...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -221,7 +221,7 @@
       "baseURL": "https://ark.cn-beijing.volces.com/api/v3",
       "keyHint": "方舟 API Key",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -246,9 +246,9 @@
       "baseURL": "https://api.mistral.ai/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
-        "status": "auth-required",
-        "httpStatus": 401,
+        "checkedAt": "2026-12-26T01:19:46.569Z",
+        "status": "unreachable",
+        "httpStatus": 0,
         "modelCount": 0,
         "freeModelCount": 0
       }
@@ -271,9 +271,9 @@
       "baseURL": "https://api.together.xyz/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
-        "httpStatus": 401,
+        "httpStatus": 403,
         "modelCount": 0,
         "freeModelCount": 0
       }
@@ -296,7 +296,7 @@
       "baseURL": "https://spark-api-open.xf-yun.com/v1",
       "keyHint": "APIPassword",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -321,8 +321,8 @@
       "baseURL": "https://models.github.ai/inference",
       "keyHint": "github_pat_...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
-        "status": "invalid",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
+        "status": "auth-required",
         "httpStatus": 200,
         "modelCount": 0,
         "freeModelCount": 0
@@ -346,7 +346,7 @@
       "baseURL": "https://tokenhub.tencentmaas.com/v1",
       "keyHint": "TokenHub API Key",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -371,7 +371,7 @@
       "baseURL": "https://qianfan.baidubce.com/v2",
       "keyHint": "千帆 API Key",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 403,
         "modelCount": 0,
@@ -396,7 +396,7 @@
       "baseURL": "https://api.sambanova.ai/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "ok",
         "httpStatus": 200,
         "modelCount": 4,
@@ -421,9 +421,9 @@
       "baseURL": "https://api.cohere.ai/compatibility/v1",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
-        "httpStatus": 401,
+        "httpStatus": 403,
         "modelCount": 0,
         "freeModelCount": 0
       }
@@ -446,7 +446,7 @@
       "baseURL": "https://integrate.api.nvidia.com/v1",
       "keyHint": "nvapi-...",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "ok",
         "httpStatus": 200,
         "modelCount": 33,
@@ -471,7 +471,107 @@
       "baseURL": "https://api.z.ai/api/paas/v4",
       "keyHint": "按官方密钥页复制",
       "probe": {
-        "checkedAt": "2026-12-25T11:29:26.276Z",
+        "checkedAt": "2026-12-26T01:19:46.569Z",
+        "status": "auth-required",
+        "httpStatus": 401,
+        "modelCount": 0,
+        "freeModelCount": 0
+      }
+    },
+    {
+      "id": "amd-tokenfactory",
+      "tier": "more",
+      "name": "AMD Radeon Token Factory",
+      "vendor": "AMD",
+      "region": "cn",
+      "tag": "每日免费点数",
+      "daily": "每日 00:00（北京时间）重置免费点数",
+      "dailyNote": "免费额度按 pts 点数计，每日上限以控制台为准；官方示例的 10 pts 不是保证值。",
+      "access": "cn-direct",
+      "quota": "每日免费点数（pts），OpenAI 兼容",
+      "blurb": "AMD 国内开发者站的共享模型网关，一个 Key 调 DeepSeek、Qwen 等模型，每日免费点数自动重置。",
+      "detail": "在 AMD Radeon Cloud 的 Token Factory 控制台注册并创建 API Key，baseURL 填 https://developer.amd.com.cn/radeon/api/v1。每日 00:00（UTC+8）重置点数，官方点名 DeepSeek-V4-Flash、DeepSeek-V4.1-Flash、Qwen3.8-27B；常见限速约 20 RPM/账号、8 并发/Key，以控制台为准。",
+      "signupUrl": "https://developer.amd.com.cn/radeon/tokenfactory",
+      "api": "openai-completions",
+      "baseURL": "https://developer.amd.com.cn/radeon/api/v1",
+      "keyHint": "Token Factory API Key",
+      "probe": {
+        "checkedAt": "2026-12-26T01:19:46.569Z",
+        "status": "auth-required",
+        "httpStatus": 401,
+        "modelCount": 0,
+        "freeModelCount": 0
+      }
+    },
+    {
+      "id": "index-translate",
+      "tier": "more",
+      "name": "Index-Translate 免费公共 API",
+      "vendor": "bilibili",
+      "region": "cn",
+      "tag": "免 Key 公共接口",
+      "daily": "免费公共接口，约 30 次/分钟",
+      "dailyNote": "官方示例不校验 API Key；客户端坚持要填时随便填一个字符串（如 index）。限速为经验值，不是官方保证。",
+      "access": "cn-direct",
+      "quota": "免费公共翻译 API，约 30 RPM",
+      "blurb": "B 站开源的翻译模型公共接口，免 Key、OpenAI 兼容，支持约 150 种语言互译。",
+      "detail": "baseURL 填 https://index-translate.bilibili.com/v1，默认模型 Index-Translate-35B-A3B，API Key 可填任意字符串。它专做翻译，不适合当通用对话模型，长文本可能出现重复或截断；也可以按仓库说明自己部署。",
+      "signupUrl": "https://github.com/bilibili/Index-Translate",
+      "api": "openai-completions",
+      "baseURL": "https://index-translate.bilibili.com/v1",
+      "keyHint": "任意字符串，如 index",
+      "probe": {
+        "checkedAt": "2026-12-26T01:19:46.569Z",
+        "status": "ok",
+        "httpStatus": 200,
+        "modelCount": 11,
+        "freeModelCount": 0
+      }
+    },
+    {
+      "id": "aionlabs",
+      "tier": "more",
+      "name": "Aion Labs",
+      "vendor": "Aion Labs",
+      "region": "global",
+      "tag": "免费层",
+      "daily": "免费层每天 2 万 tokens，15 次/分钟",
+      "dailyNote": "免费层要在账单页用 Stripe 绑卡验证（不扣款，一卡只能激活一个免费账号），未验证时调用返回 403。",
+      "access": "cn-card",
+      "quota": "Free 档 20,000 tokens/天、15 RPM",
+      "blurb": "Aion Labs 推理平台，免费档每天 2 万 tokens，主打开源与微调模型。",
+      "detail": "注册后在 Billing 页绑卡验证即可启用免费档（Stripe 验证，不扣款），创建 API Key 后 baseURL 填 https://api.aionlabs.ai/v1。免费层约 15 RPM、20K TPM、每天 2 万 tokens，用完后次日重置或充值；国内访问通常需要代理。",
+      "signupUrl": "https://www.aionlabs.ai",
+      "api": "openai-completions",
+      "baseURL": "https://api.aionlabs.ai/v1",
+      "keyHint": "按官方密钥页复制",
+      "probe": {
+        "checkedAt": "2026-12-26T01:19:46.569Z",
+        "status": "ok",
+        "httpStatus": 200,
+        "modelCount": 6,
+        "freeModelCount": 0
+      }
+    },
+    {
+      "id": "scaleway",
+      "tier": "more",
+      "name": "Scaleway Generative APIs",
+      "vendor": "Scaleway",
+      "region": "global",
+      "tag": "新用户试用",
+      "daily": "新用户前 100 万 tokens 免费（一次性）",
+      "dailyNote": "一次性试用额度，用满 1,000,001 token 起按量计费；不是每日重置额度。",
+      "access": "cn-card",
+      "quota": "新客户 100 万 tokens 一次性免费",
+      "blurb": "法国云厂商的 OpenAI 兼容推理接口，新客户送 100 万 tokens 试用。",
+      "detail": "注册 Scaleway 账号并创建 API Key，baseURL 填 https://api.scaleway.ai/v1。新客户一次性赠送 100 万 tokens，之后按量计费；国内访问通常需要代理。具体可用模型以安装时拉取的 /models 为准。",
+      "signupUrl": "https://console.scaleway.com",
+      "api": "openai-completions",
+      "baseURL": "https://api.scaleway.ai/v1",
+      "keyHint": "按官方密钥页复制",
+      "probe": {
+        "checkedAt": "2026-12-26T01:19:46.569Z",
         "status": "auth-required",
         "httpStatus": 401,
         "modelCount": 0,
@@ -484,6 +584,7 @@
     "cn-vpn": "国内需梯子",
     "cn-card": "需海外手机号 / 信用卡"
   },
-  "autoCheckAt": "2026-12-25T11:29:26.276Z",
-  "catalogSignature": "pdOlQIZfbhTIc9V/Y40TTPK1oouCD+xsDMjTM1dWGh6FDJ7IDdIlaT2ZAgrvwRXe3qiN8ONgMxeRbwR9IJU3Ag=="
+  "autoCheckAt": "2026-12-26T01:19:46.569Z",
+  "catalogSignature": "JiqDG0lIsbPX1Nwax4i3Za57cat1n/ohj64p6bAPgezEGr3LDcSoJpOHOiU1u4XhjnQwPE2DnzRAvZhZRT2IDw==",
+  "signature": "aQ9iH4sdmkyC70LPIUXvgXgm6H2CStP8ABlp5YqoNxsbnIdtLyiuwJqyAUuvhz65hR8SCTlNswqnvzLh79ZvCw=="
 }

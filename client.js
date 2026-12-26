@@ -86,6 +86,12 @@ window.__ModuleLoader__.load({
         'probe.unreachable': '自动探测：不可达',
         'probe.invalid': '自动探测：响应异常',
         'probe.models': '{n} 个模型 · {free} 个免费',
+        'catalog.probeSummary': '自动探测：{ok} 个可访问 · {auth} 个需 Key',
+        'catalog.due': '已到 3 天检查期，点「刷新鸡蛋」拉取最新清单',
+        'radar.stale': '上次刷新在 {days} 天前，数据可能已过期，点「刷新鸡蛋」更新',
+        'search.placeholder': '搜索鸡蛋：名称、标签、说明…',
+        'search.count': '匹配 {n} / {total} 个来源',
+        'search.empty': '没有匹配「{q}」的鸡蛋',
         'refreshEggs': '刷新鸡蛋',
         'refreshing': '刷新中…',
         'showAll': '展开全部 {n} 个',
@@ -275,6 +281,12 @@ window.__ModuleLoader__.load({
         'probe.unreachable': 'Auto probe: unreachable',
         'probe.invalid': 'Auto probe: bad response',
         'probe.models': '{n} models · {free} free',
+        'catalog.probeSummary': 'Auto probe: {ok} reachable · {auth} key required',
+        'catalog.due': 'The 3-day check is due - press Refresh eggs for the latest catalogue',
+        'radar.stale': 'Last refreshed {days} days ago; data may be stale - press Refresh eggs',
+        'search.placeholder': 'Search eggs: name, tag, description…',
+        'search.count': '{n} of {total} sources match',
+        'search.empty': 'No egg matches: {q}',
         'refreshEggs': 'Refresh eggs',
         'refreshing': 'Refreshing…',
         'showAll': 'Show all {n}',
@@ -657,6 +669,7 @@ window.__ModuleLoader__.load({
       const items = (radar && radar.items) || []
       const shown = showAll ? items : items.slice(0, 8)
       const checked = radar && radar.at ? new Date(radar.at).toLocaleString() : t('radar.never')
+      const ageDays = radar && radar.at ? Math.floor((Date.now() - Date.parse(radar.at)) / 86400000) : 0
       return h(
         'div',
         { className: 'ce-panel ce-radar' },
@@ -692,6 +705,10 @@ window.__ModuleLoader__.load({
             : null,
           h('span', { className: 'ce-hint' }, t('radar.checked', { time: checked })),
         ),
+        radar && radar.at && ageDays >= 1
+          ? h('div', { className: 'ce-pill warn', style: { marginTop: 8, whiteSpace: 'normal', lineHeight: 1.6 } },
+              t('radar.stale', { days: ageDays }))
+          : null,
         radar && radar.warning
           ? h('div', { className: 'ce-pill warn', style: { marginTop: 8, whiteSpace: 'normal', lineHeight: 1.6 } },
               t('radar.fallback', { msg: radar.warning }))
@@ -1026,6 +1043,7 @@ window.__ModuleLoader__.load({
       const [errors, setErrors] = useState({})
       const [advanced, setAdvanced] = useState({})
       const [pendingUninstall, setPendingUninstall] = useState('')
+      const [query, setQuery] = useState('')
 
       const patchDraft = (id, patch) => setDrafts(current => ({ ...current, [id]: { ...current[id], ...patch } }))
 
@@ -1202,16 +1220,30 @@ window.__ModuleLoader__.load({
       const catalogChecked = catalogInfo.updatedAt ? new Date(catalogInfo.updatedAt).toLocaleString() : '—'
       const catalogLane = catalogInfo.lane ? t(`catalog.lane.${catalogInfo.lane}`) : '—'
       const catalogNext = catalogInfo.nextCheckAt ? new Date(catalogInfo.nextCheckAt).toLocaleString() : '—'
+      const needle = query.trim().toLowerCase()
+      const matched = needle
+        ? sources.filter(source =>
+            [source.id, source.name, source.vendor, source.tag, source.blurb, source.daily, source.quota]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase()
+              .includes(needle),
+          )
+        : sources
+      const probed = sources.filter(source => source.probe && source.probe.status)
+      const probeOk = probed.filter(source => source.probe.status === 'ok').length
+      const probeAuth = probed.filter(source => source.probe.status === 'auth-required').length
+      const catalogDue = Boolean(catalogInfo.cached && catalogInfo.nextCheckAt && Date.parse(catalogInfo.nextCheckAt) < Date.now())
       const groups = [
-        { id: 'hot', title: t('group.hot'), mark: '🔥', items: sources.filter(source => source.tier === 'hot') },
-        { id: 'pick', title: t('group.pick'), mark: t('group.pickMark'), items: sources.filter(source => source.tier === 'pick') },
+        { id: 'hot', title: t('group.hot'), mark: '🔥', items: matched.filter(source => source.tier === 'hot') },
+        { id: 'pick', title: t('group.pick'), mark: t('group.pickMark'), items: matched.filter(source => source.tier === 'pick') },
         {
           id: 'more',
           title: t('group.more'),
           mark: '',
-          items: sources.filter(source => source.tier !== 'hot' && source.tier !== 'pick' && source.tier !== 'feed'),
+          items: matched.filter(source => source.tier !== 'hot' && source.tier !== 'pick' && source.tier !== 'feed'),
         },
-        { id: 'feed', title: t('group.feedList'), mark: '', items: sources.filter(source => source.tier === 'feed') },
+        { id: 'feed', title: t('group.feedList'), mark: '', items: matched.filter(source => source.tier === 'feed') },
       ].filter(group => group.items.length)
 
       return h(
@@ -1229,12 +1261,31 @@ window.__ModuleLoader__.load({
               : t('catalog.bundled'),
           ),
           catalogInfo.cached
-            ? h('div', { className: 'ce-hint', style: { marginTop: 4 } }, t('catalog.fresh', { time: catalogNext }))
+            ? h('div', { className: 'ce-hint', style: { marginTop: 4 } }, catalogDue ? t('catalog.due') : t('catalog.fresh', { time: catalogNext }))
+            : null,
+          probed.length
+            ? h('div', { className: 'ce-hint', style: { marginTop: 4 } }, t('catalog.probeSummary', { ok: probeOk, auth: probeAuth }))
             : null,
           catalogInfo.error
             ? h('div', { className: 'ce-error', role: 'alert', style: { marginTop: 6 } }, t('catalog.failed', { msg: catalogInfo.error }))
             : null,
         ),
+        h(
+          'div',
+          { className: 'ce-row', style: { marginBottom: 10, gap: 8 } },
+          h('input', {
+            className: 'ce-input',
+            type: 'search',
+            placeholder: t('search.placeholder'),
+            value: query,
+            'aria-label': t('search.placeholder'),
+            onChange: event => setQuery(event.target.value),
+          }),
+          needle ? h('span', { className: 'ce-hint' }, t('search.count', { n: matched.length, total: sources.length })) : null,
+        ),
+        needle && !matched.length
+          ? h('div', { className: 'ce-hint' }, t('search.empty', { q: query.trim() }))
+          : null,
         groups.map(group =>
           h(
             'section',

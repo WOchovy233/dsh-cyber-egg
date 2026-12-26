@@ -11,7 +11,7 @@ const NAME = 'cyber-egg'
 const API_PREFIX = '/cyber-egg/api'
 // Keep in sync with package.json; the update check falls back to this when the
 // loader gives us an entry URL that does not sit next to package.json.
-const PLUGIN_VERSION = '1.5.11'
+const PLUGIN_VERSION = '1.5.12'
 
 /**
  * Release signing key (Ed25519, public half). The private half stays outside the
@@ -1318,12 +1318,19 @@ async function healthCheckAnon(ctx, state, options) {
     const drop = new Set(failed.map(item => item.id))
     const providers = descriptor.value?.providers || {}
     const ops = []
+    // A pool-wide scan can include models that are not installed on any route;
+    // count only the models that were actually dropped from a route.
+    const droppedFromRoutes = new Set()
     for (const routeId of Object.keys(ANON_ROUTES)) {
       const profile = providers[routeId]
       if (!profile) continue
       const previous = Array.isArray(profile.models) ? profile.models : []
       const models = previous.filter(model => !drop.has(typeof model === 'string' ? model : model?.id))
       if (models.length === previous.length) continue
+      for (const model of previous) {
+        const modelId = typeof model === 'string' ? model : model?.id
+        if (modelId && drop.has(modelId)) droppedFromRoutes.add(modelId)
+      }
       ops.push({ op: 'set', path: ['providers', routeId], value: { ...profile, models } })
     }
     if (ops.length) await settings.mutate(descriptor.ns, ops, descriptor.revision)
@@ -1333,7 +1340,7 @@ async function healthCheckAnon(ctx, state, options) {
       state.pollinations.items = state.pollinations.items.filter(item => !drop.has(item.id))
     }
     if (Array.isArray(state.llm7?.items)) state.llm7.items = state.llm7.items.filter(item => !drop.has(item.id))
-    removed = failed.length
+    removed = droppedFromRoutes.size
   }
   state.anonHealth = {
     at: new Date().toISOString(),

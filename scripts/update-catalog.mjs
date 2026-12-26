@@ -43,11 +43,16 @@ async function probe(source) {
     if (!response.ok) {
       return { checkedAt, status: 'http-error', httpStatus: response.status, modelCount: 0, freeModelCount: 0 };
     }
+    const body = await response.text();
     let payload = null;
     try {
-      payload = await response.json();
+      payload = JSON.parse(body);
     } catch {
-      return { checkedAt, status: 'invalid', httpStatus: response.status, modelCount: 0, freeModelCount: 0 };
+      // Some gateways (GitHub Models does this) answer 200 with a tiny plain-text
+      // acknowledgement instead of JSON when the request carries no key: the
+      // endpoint is alive, but the model list needs authentication.
+      const ack = /^[\s"'`]*(ok|unauthorized|authentication required|missing token)\b/i.test(body.slice(0, 200));
+      return { checkedAt, status: ack ? 'auth-required' : 'invalid', httpStatus: response.status, modelCount: 0, freeModelCount: 0 };
     }
     const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.models) ? payload.models : [];
     return {
