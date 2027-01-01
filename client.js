@@ -74,12 +74,12 @@ window.__ModuleLoader__.load({
         'radarUpdated': '已更新：当前 {n} 个免费模型',
         'refreshRoutes': '已同步 {a} 个已装来源，移除 {b} 个失效模型',
         'catalog.label': '官方源清单 {version} · {lane} · 更新于 {time}',
-        'catalog.bundled': '官方源清单为内置版，点「刷新鸡蛋」拉取最新清单与文案',
+        'catalog.bundled': '官方源清单为内置版，每天北京时间 08:00 自动刷新；点「刷新鸡蛋」可立即拉取最新清单与文案',
         'catalog.failed': '官方源清单拉取失败（{msg}），继续使用缓存',
         'catalog.lane.direct': 'GitHub 直连',
         'catalog.lane.mirror': '国内镜像',
-        'catalog.cache': '每 3 天检查一次，本次复用本地缓存；下次检查 {time}',
-        'catalog.fresh': '每 3 天检查一次；下次检查 {time}',
+        'catalog.cache': '每天北京时间 08:00 自动刷新，本次复用本地缓存；下次刷新 {time}',
+        'catalog.fresh': '每天北京时间 08:00 自动刷新；下次刷新 {time}',
         'probe.ok': '自动探测：可访问',
         'probe.auth': '自动探测：需 Key',
         'probe.http': '自动探测：接口异常',
@@ -87,7 +87,7 @@ window.__ModuleLoader__.load({
         'probe.invalid': '自动探测：响应异常',
         'probe.models': '{n} 个模型 · {free} 个免费',
         'catalog.probeSummary': '自动探测：{ok} 个可访问 · {auth} 个需 Key',
-        'catalog.due': '已到 3 天检查期，点「刷新鸡蛋」拉取最新清单',
+        'catalog.due': '已过今天 08:00（北京时间）的刷新时间，点「刷新鸡蛋」拉取最新清单',
         'radar.stale': '上次刷新在 {days} 天前，数据可能已过期，点「刷新鸡蛋」更新',
         'search.placeholder': '搜索鸡蛋：名称、标签、说明…',
         'search.count': '匹配 {n} / {total} 个来源',
@@ -269,12 +269,12 @@ window.__ModuleLoader__.load({
         'radarUpdated': 'Updated: {n} free models right now',
         'refreshRoutes': 'Synced {a} installed sources, removed {b} stale models',
         'catalog.label': 'Official catalogue {version} · {lane} · updated {time}',
-        'catalog.bundled': 'Using the bundled official catalogue. Press Refresh eggs to fetch the latest copy and descriptions.',
+        'catalog.bundled': 'Using the bundled official catalogue. It auto-refreshes every day at 08:00 Beijing time; press Refresh eggs to fetch the latest copy now.',
         'catalog.failed': 'Official catalogue fetch failed ({msg}); using the cached copy',
         'catalog.lane.direct': 'GitHub direct',
         'catalog.lane.mirror': 'Mirror',
-        'catalog.cache': 'Checked every 3 days; using cache this time. Next check {time}',
-        'catalog.fresh': 'Checked every 3 days; next check {time}',
+        'catalog.cache': 'Refreshes every day at 08:00 Beijing time; using the local cache this time. Next refresh {time}',
+        'catalog.fresh': 'Refreshes every day at 08:00 Beijing time; next refresh {time}',
         'probe.ok': 'Auto probe: reachable',
         'probe.auth': 'Auto probe: key required',
         'probe.http': 'Auto probe: endpoint error',
@@ -282,7 +282,7 @@ window.__ModuleLoader__.load({
         'probe.invalid': 'Auto probe: bad response',
         'probe.models': '{n} models · {free} free',
         'catalog.probeSummary': 'Auto probe: {ok} reachable · {auth} key required',
-        'catalog.due': 'The 3-day check is due - press Refresh eggs for the latest catalogue',
+        'catalog.due': 'Today\'s 08:00 Beijing refresh is due - press Refresh eggs for the latest catalogue',
         'radar.stale': 'Last refreshed {days} days ago; data may be stale - press Refresh eggs',
         'search.placeholder': 'Search eggs: name, tag, description…',
         'search.count': '{n} of {total} sources match',
@@ -420,6 +420,25 @@ window.__ModuleLoader__.load({
       return /^en/i.test(String(raw)) ? 'en' : 'zh'
     }
 
+    /** Format a timestamp in Beijing time (UTC+8) regardless of the device timezone. */
+    function formatBeijing(value) {
+      if (!value) return '—'
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return '—'
+      try {
+        return date.toLocaleString(activeDict === DICT.en ? 'en-US' : 'zh-CN', {
+          timeZone: 'Asia/Shanghai',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        })
+      } catch {
+        return date.toLocaleString()
+      }
+    }
+
     function useT(ctx) {
       const [localeId, setLocaleId] = useState(() => activeLocale(ctx))
       useEffect(() => {
@@ -502,8 +521,10 @@ window.__ModuleLoader__.load({
 
     const CSS = `
       .ce-root { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0;
-        background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 13px; }
-      .ce-scroll { flex: 1; min-height: 0; overflow: auto; padding: 26px 30px 56px; }
+        background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 13px;
+        -webkit-tap-highlight-color: transparent; }
+      .ce-scroll { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+        padding: 26px 30px 56px; padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
       .ce-wrap { max-width: 1040px; margin: 0 auto; }
       .ce-head { display: flex; align-items: flex-start; gap: 12px; }
       .ce-head-main { flex: 1; min-width: 0; }
@@ -512,7 +533,7 @@ window.__ModuleLoader__.load({
       .ce-sub { margin-top: 6px; font-size: 12.5px; color: var(--dsw-alias-label-secondary); line-height: 1.6; }
       .ce-stats { margin-top: 10px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
       .ce-tabs { display: flex; gap: 2px; margin: 20px 0 18px; border-bottom: 1px solid var(--dsw-alias-border-l1);
-        overflow-x: auto; scrollbar-width: none; }
+        overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
       .ce-tabs::-webkit-scrollbar { display: none; }
       .ce-tab { appearance: none; border: 0; background: none; padding: 9px 13px; font: inherit; font-size: 13px;
         color: var(--dsw-alias-label-secondary); border-bottom: 2px solid transparent; cursor: pointer; }
@@ -596,9 +617,9 @@ window.__ModuleLoader__.load({
         background: var(--dsw-alias-label-secondary); transition: transform .16s ease, background .16s ease; }
       .ce-switch[aria-checked="true"] { background: var(--dsw-alias-brand-primary); border-color: transparent; }
       .ce-switch[aria-checked="true"] .ce-knob { transform: translateX(16px); background: #fff; }
-      .ce-inline { display: flex; align-items: center; gap: 10px; }
+      .ce-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
       .ce-history { display: flex; flex-direction: column; gap: 6px; }
-      .ce-history-row { display: flex; gap: 10px; font-size: 11.5px; color: var(--dsw-alias-label-secondary); }
+      .ce-history-row { display: flex; gap: 6px 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--dsw-alias-label-secondary); }
       .ce-history-row b { font-weight: 500; color: var(--dsw-alias-label-primary); }
       .ce-toast { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 20;
         max-width: min(760px, calc(100% - 40px)); padding: 9px 14px; border-radius: 10px; pointer-events: none;
@@ -608,15 +629,29 @@ window.__ModuleLoader__.load({
       .ce-empty { padding: 26px; text-align: center; color: var(--dsw-alias-label-secondary); font-size: 12.5px;
         border: 1px dashed var(--dsw-alias-border-l1); border-radius: 12px; }
       @media (max-width: 720px) {
-        .ce-scroll { padding: 18px 16px 44px; }
+        .ce-scroll { padding: 18px 16px 44px; padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+        .ce-head { flex-wrap: wrap; }
+        .ce-head > .ce-row { width: 100%; }
+        .ce-title { font-size: 18px; }
         .ce-item { flex-direction: column; }
+        .ce-item > .ce-btn, .ce-item > .ce-actions { width: 100%; justify-content: flex-start; }
         .ce-actions { justify-content: flex-start; }
         .ce-grid { grid-template-columns: 1fr; }
         .ce-radar-list { grid-template-columns: 1fr; }
         .ce-tab { padding: 10px 11px; white-space: nowrap; }
-        .ce-btn { min-height: 34px; padding: 8px 12px; }
-        .ce-input, .ce-area { min-height: 36px; }
+        .ce-btn { min-height: 38px; padding: 9px 12px; }
+        .ce-input, .ce-area { min-height: 40px; font-size: 16px; }
+        .ce-area { font-size: 14px; }
         .ce-card { padding: 13px; }
+        .ce-toast { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 24px); max-width: none; }
+        .ce-history-row { gap: 6px 10px; }
+      }
+      @media (max-width: 420px) {
+        .ce-scroll { padding-left: 12px; padding-right: 12px; }
+        .ce-head > .ce-row .ce-btn { flex: 1 1 auto; justify-content: center; }
+        .ce-tabs { justify-content: space-between; }
+        .ce-tab { flex: 1 1 0; padding: 10px 4px; text-align: center; }
+        .ce-row .ce-input[type="search"] { min-width: 0; flex: 1 1 100%; }
       }
     `
 
@@ -668,7 +703,7 @@ window.__ModuleLoader__.load({
       const [showAll, setShowAll] = useState(false)
       const items = (radar && radar.items) || []
       const shown = showAll ? items : items.slice(0, 8)
-      const checked = radar && radar.at ? new Date(radar.at).toLocaleString() : t('radar.never')
+      const checked = radar && radar.at ? formatBeijing(radar.at) : t('radar.never')
       const ageDays = radar && radar.at ? Math.floor((Date.now() - Date.parse(radar.at)) / 86400000) : 0
       return h(
         'div',
@@ -801,7 +836,7 @@ window.__ModuleLoader__.load({
                 { className: 'ce-row', style: { marginTop: 10 } },
                 h('input', {
                   className: 'ce-input',
-                  style: { flex: 1, minWidth: 220 },
+                  style: { flex: '1 1 220px', minWidth: 0 },
                   value: url,
                   placeholder: t('feed.placeholder'),
                   onChange: event => setUrl(event.target.value),
@@ -831,7 +866,7 @@ window.__ModuleLoader__.load({
                           feed.ok === false
                             ? h('div', { className: 'ce-error' }, `${t('feed.failed')}：${feed.error || ''}`)
                             : feed.at
-                              ? h('div', { className: 'ce-hint' }, t('feed.summary', { n: feed.count || 0, time: new Date(feed.at).toLocaleString() }))
+                              ? h('div', { className: 'ce-hint' }, t('feed.summary', { n: feed.count || 0, time: formatBeijing(feed.at) }))
                               : null,
                         ),
                         h(
@@ -1217,9 +1252,9 @@ window.__ModuleLoader__.load({
       }
 
       const catalogInfo = officialCatalog || {}
-      const catalogChecked = catalogInfo.updatedAt ? new Date(catalogInfo.updatedAt).toLocaleString() : '—'
+      const catalogChecked = catalogInfo.updatedAt ? formatBeijing(catalogInfo.updatedAt) : '—'
       const catalogLane = catalogInfo.lane ? t(`catalog.lane.${catalogInfo.lane}`) : '—'
-      const catalogNext = catalogInfo.nextCheckAt ? new Date(catalogInfo.nextCheckAt).toLocaleString() : '—'
+      const catalogNext = catalogInfo.nextCheckAt ? formatBeijing(catalogInfo.nextCheckAt) : '—'
       const needle = query.trim().toLowerCase()
       const matched = needle
         ? sources.filter(source =>
@@ -1644,7 +1679,7 @@ window.__ModuleLoader__.load({
                     h('div', { className: 'ce-item-url' }, relay.baseURL),
                     relay.last
                       ? h('div', { className: relay.last.ok ? 'ce-ok' : 'ce-error' },
-                          `${new Date(relay.last.at).toLocaleString()} · ${relay.last.ok ? t('ok') : t('fail')} · ${relay.last.message}`)
+                          `${formatBeijing(relay.last.at)} · ${relay.last.ok ? t('ok') : t('fail')} · ${relay.last.message}`)
                       : null,
                   ),
                   h(
@@ -1775,7 +1810,7 @@ window.__ModuleLoader__.load({
                   h(
                     'div',
                     { className: 'ce-history-row', key: `${row.at}-${index}` },
-                    h('span', null, new Date(row.at).toLocaleString()),
+                    h('span', null, formatBeijing(row.at)),
                     h('b', null, row.name),
                     h('span', { style: { color: row.ok ? 'var(--dsw-alias-state-success-primary)' : 'var(--dsw-alias-state-error-primary)' } },
                       row.ok ? t('ok') : t('fail')),

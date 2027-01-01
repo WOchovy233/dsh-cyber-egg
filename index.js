@@ -11,7 +11,7 @@ const NAME = 'cyber-egg'
 const API_PREFIX = '/cyber-egg/api'
 // Keep in sync with package.json; the update check falls back to this when the
 // loader gives us an entry URL that does not sit next to package.json.
-const PLUGIN_VERSION = '1.5.12'
+const PLUGIN_VERSION = '1.5.13'
 
 /**
  * Release signing key (Ed25519, public half). The private half stays outside the
@@ -78,6 +78,8 @@ function emptyState() {
     },
     officialNewIds: [],
     officialSeenIds: catalog.map(source => source.id),
+    dailyRefresh: null,
+    routeSyncPending: false,
   }
 }
 
@@ -142,6 +144,41 @@ function saveState(state) {
 
 const pad = n => String(n).padStart(2, '0')
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
+/* ------------------------------------- daily refresh schedule (Beijing 08:00) */
+
+const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000
+const DAILY_REFRESH_HOUR_BEIJING = 8
+
+/**
+ * Next daily 08:00 in Beijing (UTC+8) strictly after `from`.
+ * DSH can run in any host timezone, so the boundary is computed in UTC and
+ * never depends on the machine's local clock settings.
+ */
+function nextBeijingRefreshAt(from = Date.now()) {
+  const fromMs = Number.isFinite(Number(from)) ? Number(from) : Date.now()
+  const shifted = new Date(fromMs + BEIJING_OFFSET_MS)
+  const boundary =
+    Date.UTC(
+      shifted.getUTCFullYear(),
+      shifted.getUTCMonth(),
+      shifted.getUTCDate(),
+      DAILY_REFRESH_HOUR_BEIJING,
+      0,
+      0,
+      0,
+    ) - BEIJING_OFFSET_MS
+  return boundary > fromMs ? boundary : boundary + 24 * 60 * 60 * 1000
+}
+
+/** Format a timestamp in Beijing time for logs, tool output and status text. */
+function beijingTimeText(value = Date.now()) {
+  const ms = typeof value === 'number' ? value : Date.parse(String(value || ''))
+  const shifted = new Date((Number.isFinite(ms) ? ms : Date.now()) + BEIJING_OFFSET_MS)
+  return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())} ${pad(
+    shifted.getUTCHours(),
+  )}:${pad(shifted.getUTCMinutes())}（北京时间）`
+}
 
 /** One claim round at a time: a manual click and the scheduler must not both
  *  hit the same upstream twice, and history must not gain duplicate rows. */
@@ -419,7 +456,10 @@ function sanitiseFeedSource(raw) {
 /* ------------------------------------------------ official source catalogue */
 
 const CATALOG_SCHEMA = 1
-const OFFICIAL_CATALOG_TTL = 3 * 24 * 60 * 60 * 1000
+// The official catalogue is refreshed every day at 08:00 Beijing time instead of
+// expiring after a fixed three-day TTL. A cached copy stays valid until the next
+// Beijing 08:00 boundary after it was fetched.
+const OFFICIAL_CATALOG_SCHEDULE = 'daily-08:00-Asia/Shanghai'
 
 /** Canonical source fields covered by the official-catalogue signature. */
 function catalogSourcePayload(raw) {
@@ -542,10 +582,11 @@ async function refreshOfficialCatalog(state, config, fetchText = getText, option
   const cachedSources = Array.isArray(state.officialCatalog?.sources) ? state.officialCatalog.sources : []
   const cachedAt = state.officialCatalog?.at ? Date.parse(state.officialCatalog.at) : 0
   const now = Date.now()
-  const age = cachedAt ? now - cachedAt : -1
   const cacheBuildMatches = state.officialCatalog?.build === PLUGIN_VERSION
-  if (!options.force && cacheBuildMatches && !state.officialCatalog?.error && cachedSources.length && age >= 0 && age < OFFICIAL_CATALOG_TTL) {
-    state.officialCatalog.nextCheckAt = new Date(cachedAt + OFFICIAL_CATALOG_TTL).toISOString()
+  const dueAt = cachedAt ? nextBeijingRefreshAt(cachedAt) : 0
+  if (!options.force && cacheBuildMatches && !state.officialCatalog?.error && cachedSources.length && cachedAt > 0 && now < dueAt) {
+    const nextCheckAt = new Date(dueAt).toISOString()
+    state.officialCatalog.nextCheckAt = nextCheckAt
     return {
       ok: true,
       cached: true,
@@ -557,7 +598,7 @@ async function refreshOfficialCatalog(state, config, fetchText = getText, option
       source: state.officialCatalog.source || null,
       lane: state.officialCatalog.lane || null,
       label: state.officialCatalog.label || null,
-      nextCheckAt: new Date(cachedAt + OFFICIAL_CATALOG_TTL).toISOString(),
+      nextCheckAt,
     }
   }
 
@@ -618,6 +659,7 @@ async function refreshOfficialCatalog(state, config, fetchText = getText, option
   )
   const newIds = fields.sources.map(source => source.id).filter(id => !seen.has(id))
   const fetchedAt = new Date().toISOString()
+  const nextCheckAt = new Date(nextBeijingRefreshAt(Date.parse(fetchedAt))).toISOString()
   state.officialCatalog = {
     at: fetchedAt,
     build: PLUGIN_VERSION,
@@ -631,7 +673,8 @@ async function refreshOfficialCatalog(state, config, fetchText = getText, option
     label: chosen.label,
     error: null,
     lastAttemptAt: fetchedAt,
-    nextCheckAt: new Date(Date.parse(fetchedAt) + OFFICIAL_CATALOG_TTL).toISOString(),
+    schedule: OFFICIAL_CATALOG_SCHEDULE,
+    nextCheckAt,
   }
   state.officialNewIds = newIds
   state.officialSeenIds = [...new Set([...seen, ...fields.sources.map(source => source.id)])]
@@ -706,7 +749,16 @@ async function refreshAll(ctx, state, force = true, config = {}, options = {}) {
   await refreshKilo(state, force)
   await refreshPollinations(state, force)
   await refreshLlm7(state, force)
-  const installedRoutes = await syncInstalledSources(ctx, state)
+  // Timers run inside the plugin apply/HMR context, where settings.mutate is
+  // refused. Scheduled refreshes therefore update data only and leave route
+  // synchronisation to the next API request.
+  let installedRoutes
+  if (options.skipRouteSync) {
+    state.routeSyncPending = true
+    installedRoutes = { checked: 0, updated: 0, unchanged: 0, removedModels: 0, failed: [], deferred: true }
+  } else {
+    installedRoutes = await syncInstalledSources(ctx, state)
+  }
   saveState(state)
   return {
     radar,
@@ -1369,7 +1421,7 @@ async function healthCheckAnon(ctx, state, options) {
 function officialSources(state) {
   // A cached catalogue belongs to the plugin build that fetched it. After an
   // upgrade, use the bundled catalogue until the new build fetches its own
-  // signed copy; otherwise a stale 3-day cache can hide newly bundled sources.
+  // signed copy; otherwise a stale daily cache can hide newly bundled sources.
   const remote = state.officialCatalog?.build === PLUGIN_VERSION ? state.officialCatalog?.sources : null
   return Array.isArray(remote) && remote.length ? remote : catalog
 }
@@ -2002,6 +2054,8 @@ function snapshot(ctx, state) {
   const llm7Items = state.llm7?.items || []
   const llm7Installed = installedFor(LLM7_ROUTE)
   const activeOfficial = state.officialCatalog?.build === PLUGIN_VERSION ? state.officialCatalog : null
+  const officialAtMs = Date.parse(state.officialCatalog?.at || '') || 0
+  const officialNextCheckAt = officialAtMs ? new Date(nextBeijingRefreshAt(officialAtMs)).toISOString() : null
   return {
     ok: true,
     build: PLUGIN_VERSION,
@@ -2016,12 +2070,18 @@ function snapshot(ctx, state) {
       source: state.officialCatalog?.source || null,
       lane: state.officialCatalog?.lane || null,
       label: state.officialCatalog?.label || null,
-      nextCheckAt: state.officialCatalog?.nextCheckAt || null,
-      ttlDays: 3,
+      nextCheckAt: officialNextCheckAt,
+      ttlDays: 1,
+      schedule: OFFICIAL_CATALOG_SCHEDULE,
+      refreshHour: DAILY_REFRESH_HOUR_BEIJING,
+      timeZone: 'Asia/Shanghai',
+      scheduleLabel: '每天 08:00（北京时间）',
       error: state.officialCatalog?.error || null,
       count: officialSources(state).length,
       cached: Boolean(activeOfficial?.sources?.length),
     },
+    dailyRefresh: state.dailyRefresh || null,
+    routeSyncPending: Boolean(state.routeSyncPending),
     radar: state.radar || null,
     kilo: {
       at: state.kilo?.at || null,
@@ -2625,7 +2685,7 @@ function registerTool(ctx, state, handlers) {
         const catalogResult = outcome.officialCatalog || {}
         const routeSync = outcome.installedRoutes || {}
         const catalogLane = catalog.lane === 'direct' ? 'GitHub 直连' : catalog.lane === 'mirror' ? '国内镜像' : ''
-        const catalogState = catalogResult.skipped ? '，3 天内复用缓存' : catalogLane ? `，${catalogLane}` : ''
+        const catalogState = catalogResult.skipped ? '，每日 08:00（北京时间）刷新，本次复用缓存' : catalogLane ? `，${catalogLane}` : ''
         return toolResult(
           `已刷新：官方源清单 ${catalog.version || '内置版'}${catalogState}${catalog.error ? `（拉取失败：${catalog.error}）` : ''}；` +
             `OpenRouter 免费模型 ${radar.freeCount || 0} 个（新上架 ${(radar.newIds || []).length} 个）` +
@@ -2723,6 +2783,71 @@ export function apply(ctx, config = {}) {
     return result.port
   })
 
+  // Serialize manual and scheduled refreshes so they never interleave writes to state.
+  let refreshChain = Promise.resolve()
+  const runRefreshExclusive = task => {
+    const run = refreshChain.then(task, task)
+    refreshChain = run.then(
+      () => undefined,
+      () => undefined,
+    )
+    return run
+  }
+
+  const runDailyRefresh = async reason => {
+    const startedAt = new Date().toISOString()
+    try {
+      const outcome = await runRefreshExclusive(() =>
+        refreshAll(ctx, state, true, config, { forceCatalog: true, skipRouteSync: true }),
+      )
+      const ok = outcome.radar?.ok !== false && outcome.officialCatalog?.ok !== false
+      state.dailyRefresh = {
+        at: new Date().toISOString(),
+        startedAt,
+        reason,
+        ok,
+        error: ok ? null : outcome.officialCatalog?.error || outcome.radar?.error || 'refresh failed',
+        nextAt: new Date(nextBeijingRefreshAt(Date.now())).toISOString(),
+      }
+      saveState(state)
+      return outcome
+    } catch (error) {
+      const message = error?.message || String(error)
+      state.dailyRefresh = {
+        at: new Date().toISOString(),
+        startedAt,
+        reason,
+        ok: false,
+        error: message,
+        nextAt: new Date(nextBeijingRefreshAt(Date.now())).toISOString(),
+      }
+      saveState(state)
+      console.error(`[${NAME}] daily refresh failed`, error)
+      return { ok: false, error: message }
+    }
+  }
+
+  // Route sync deferred by a scheduled refresh runs on the next HTTP request,
+  // outside the apply/HMR transaction where settings.mutate is permitted.
+  let syncingRoutes = false
+  const maybeSyncRoutes = () => {
+    if (syncingRoutes || !state.routeSyncPending) return
+    syncingRoutes = true
+    syncInstalledSources(ctx, state)
+      .then(() => {
+        state.routeSyncPending = false
+        state.lastRouteSync = { at: new Date().toISOString(), ok: true }
+        saveState(state)
+      })
+      .catch(error => {
+        state.lastRouteSync = { at: new Date().toISOString(), ok: false, error: error?.message || String(error) }
+        saveState(state)
+      })
+      .finally(() => {
+        syncingRoutes = false
+      })
+  }
+
   const handlers = {
     install: body => installSource(ctx, state, body),
     uninstall: body => uninstallSource(ctx, state, body),
@@ -2777,7 +2902,9 @@ export function apply(ctx, config = {}) {
     },
     testRelay: body => detectRelay(ctx, body, state),
     refresh: async body => {
-      const outcome = await refreshAll(ctx, state, true, config, { forceCatalog: body?.forceCatalog === true })
+      const outcome = await runRefreshExclusive(() =>
+        refreshAll(ctx, state, true, config, { forceCatalog: body?.forceCatalog === true }),
+      )
       return { ok: true, ...outcome, state: snapshot(ctx, state) }
     },
     kiloModels: async body => {
@@ -2951,6 +3078,7 @@ export function apply(ctx, config = {}) {
           return
         }
         maybeHealRoute()
+        maybeSyncRoutes()
         const url = new URL(req.url || '/', 'http://127.0.0.1')
         const route = url.pathname.slice(API_PREFIX.length).replace(/\/+$/, '') || '/'
         try {
@@ -3022,6 +3150,19 @@ export function apply(ctx, config = {}) {
     })
     const stopScheduler = startScheduler(ctx, state, runDue)
     scheduler = stopScheduler
+    let dailyTimer = null
+    let dailyStopped = false
+    const armDailyRefresh = () => {
+      if (dailyStopped) return
+      const delay = Math.max(1000, nextBeijingRefreshAt(Date.now()) - Date.now())
+      dailyTimer = setTimeout(async () => {
+        if (dailyStopped) return
+        await runDailyRefresh('scheduled')
+        armDailyRefresh()
+      }, delay)
+      dailyTimer.unref?.()
+    }
+    armDailyRefresh()
     const disposeTool = registerTool(ctx, state, handlers)
     // Machine room first, pools second: wait for the proxy to bind (and record the
     // port this device got) before pulling any model list.
@@ -3030,6 +3171,8 @@ export function apply(ctx, config = {}) {
     proxyReady.then(port => console.log(`[${NAME}] local machine room ready on 127.0.0.1:${port || '?'}`)).catch(() => {})
     return () => {
       scheduler = null
+      dailyStopped = true
+      if (dailyTimer) clearTimeout(dailyTimer)
       proxyReady.then(() => runtime.proxyServer?.close()).catch(() => {})
       disposeRoute()
       stopScheduler.dispose()
@@ -3062,5 +3205,7 @@ export const internals = {
   sourceLane,
   downloadUpdateFromSources,
   checkUpdate,
-  OFFICIAL_CATALOG_TTL,
+  nextBeijingRefreshAt,
+  beijingTimeText,
+  OFFICIAL_CATALOG_SCHEDULE,
 }

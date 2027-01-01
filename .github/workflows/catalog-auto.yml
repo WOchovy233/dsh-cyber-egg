@@ -2,11 +2,12 @@ name: auto-catalog
 
 on:
   schedule:
-    - cron: '17 4 * * *'
+    # 00:00 UTC = 08:00 Beijing time (UTC+8), every day.
+    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       force:
-        description: Force a check even before the 3-day window
+        description: Force a check even before the daily 08:00 Beijing refresh
         type: boolean
         default: false
 
@@ -32,7 +33,7 @@ jobs:
           if [ '$FORCE' = 'true' ]; then
             node scripts/update-catalog.mjs --force
           else
-            node scripts/update-catalog.mjs --min-age-days 3
+            node scripts/update-catalog.mjs
           fi
       - name: Sign catalogue
         env:

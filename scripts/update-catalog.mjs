@@ -7,14 +7,32 @@ const catalogPath = path.join(root, 'catalog.json');
 const args = process.argv.slice(2);
 const force = args.includes('--force');
 const ageIndex = args.indexOf('--min-age-days');
-const minAgeDays = ageIndex >= 0 ? Number(args[ageIndex + 1]) || 3 : 3;
+const minAgeDays = ageIndex >= 0 ? Number(args[ageIndex + 1]) || 1 : null;
 const now = new Date();
 const nowIso = now.toISOString();
 const doc = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
 const lastAuto = Date.parse(doc.autoCheckAt || 0);
-if (!force && lastAuto && now.getTime() - lastAuto < minAgeDays * 24 * 60 * 60 * 1000) {
-  console.log('catalog auto-check skipped; next due', new Date(lastAuto + minAgeDays * 86400000).toISOString());
+
+// Default cadence: every day at 08:00 Beijing time (UTC 00:00). The boundary
+// does not depend on the runner's local timezone.
+const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
+function nextBeijingRefreshAt(fromMs) {
+  const shifted = new Date(fromMs + BEIJING_OFFSET_MS);
+  const boundary =
+    Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate(), 8, 0, 0, 0) - BEIJING_OFFSET_MS;
+  return boundary > fromMs ? boundary : boundary + 24 * 60 * 60 * 1000;
+}
+const dueAt = minAgeDays === null
+  ? (lastAuto ? nextBeijingRefreshAt(lastAuto) : 0)
+  : lastAuto + minAgeDays * 86400000;
+if (!force && lastAuto && now.getTime() < dueAt) {
+  console.log('catalog auto-check skipped; next due', new Date(dueAt).toISOString(), '(daily 08:00 Beijing time)');
   process.exit(0);
+}
+
+function zeroPrice(value) {
+  if (value === 0) return true;
+  return typeof value === 'string' && value.trim() !== '' && Number(value) === 0;
 }
 
 function isFreeModel(row) {
@@ -23,13 +41,16 @@ function isFreeModel(row) {
   const id = String(row.id || row.name || '').toLowerCase();
   if (/:free$|\/free$|-free$/.test(id)) return true;
   const pricing = row.pricing;
-  return Boolean(pricing && Number(pricing.prompt) === 0 && Number(pricing.completion) === 0);
+  if (!pricing || typeof pricing !== 'object') return false;
+  // OpenRouter uses prompt/completion; several gateways use input/output.
+  return (zeroPrice(pricing.prompt) && zeroPrice(pricing.completion))
+    || (zeroPrice(pricing.input) && zeroPrice(pricing.output));
 }
 
-async function probe(source) {
+async function probeOnce(source) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  const checkedAt = nowIso;
+  const timer = setTimeout(() => controller.abort(), 45000);
+  const checkedAt = new Date().toISOString();
   try {
     const url = String(source.baseURL || '').replace(/\/+$/, '') + '/models';
     const response = await fetch(url, {
@@ -40,10 +61,19 @@ async function probe(source) {
     if (response.status === 401 || response.status === 403) {
       return { checkedAt, status: 'auth-required', httpStatus: response.status, modelCount: 0, freeModelCount: 0 };
     }
-    if (!response.ok) {
-      return { checkedAt, status: 'http-error', httpStatus: response.status, modelCount: 0, freeModelCount: 0 };
-    }
     const body = await response.text();
+    if (!response.ok) {
+      // Some gateways (Huawei ModelArts MaaS returns 400) answer with an explicit
+      // Authorization error when no Bearer token is supplied.
+      const authHint = /authorization|bearer|unauthori[sz]ed|authentication required|missing (api )?key/i.test(body.slice(0, 600));
+      return {
+        checkedAt,
+        status: response.status === 400 && authHint ? 'auth-required' : 'http-error',
+        httpStatus: response.status,
+        modelCount: 0,
+        freeModelCount: 0,
+      };
+    }
     let payload = null;
     try {
       payload = JSON.parse(body);
@@ -67,6 +97,17 @@ async function probe(source) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Slow or flaky gateways (Vercel AI Gateway in particular) can hit transient
+// connect timeouts; two retries keep the daily probe snapshot accurate.
+async function probe(source) {
+  let result = await probeOnce(source);
+  if (result.status === 'unreachable') {
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    result = await probeOnce(source);
+  }
+  return result;
 }
 
 const sources = await Promise.all(

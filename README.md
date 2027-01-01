@@ -4,7 +4,9 @@ DeepSeek Harness 插件：每天捡免费 token，一键装进模型列表，中
 
 左侧栏「赛博鸡蛋」入口，四个标签页：**鸡蛋市场 / 匿名免费 / 我的中转站 / 自动领取**。
 
-官方源清单已扩充到 19 家，新增腾讯云 TokenHub、百度千帆、SambaNova、Cohere、NVIDIA NIM 与 Z.ai。
+官方源清单已扩充到 **26 家**，新增华为云 ModelArts Studio、Vercel AI Gateway、Nous Portal、AMD Radeon Token Factory、Index-Translate、Aion Labs、Scaleway，以及腾讯云 TokenHub、百度千帆、SambaNova、Cohere、NVIDIA NIM、Z.ai 等。
+
+官方清单与免费池每天 **北京时间 08:00** 自动刷新（DSH 运行期间），也可以随时点「刷新鸡蛋」立即更新。已适配 DSH 0.4，DSH 0.2–0.4 通用；PC 桌面端和安卓 DSH Go 装同一个包。
 
 匿名免费有三个免注册池（Kilo 公共网关 + Pollinations + LLM7），点「全池体检」会逐个发「你好」，只保留能聊的、自动移除连不上的（可一键恢复）；点检查更新 / 更新成功后也会自动体检一次。桌面端和安卓 DSH Go 装同一个包。
 
@@ -89,7 +91,7 @@ dsh plugin --profile web add github:WOchovy233/dsh-cyber-egg
 | `cordis.patch.yml` | bundle patch |
 | `locale/*.json` | 插件标题与描述（中英） |
 | `scripts/*.mjs` | 源清单探测、签名与清单校验脚本 |
-| `.github/workflows/*.yml` | CI 校验与每 3 天自动探测源清单 |
+| `.github/workflows/*.yml` | CI 校验与每天北京时间 08:00 自动探测源清单 |
 
 ## 安全与限制
 
